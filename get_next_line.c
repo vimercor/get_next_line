@@ -6,95 +6,145 @@
 /*   By: vito <vito@student.codam.nl>                 +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/10/19 08:16:01 by vito          #+#    #+#                 */
-/*   Updated: 2026/10/19 11:11:02 by vito          ########   odam.nl         */
+/*   Updated: 2026/10/21 13:28:03 by vimercor      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
-# define BUFFER_SIZE 50 // ONLY FOR TEST
 
-static char *create_line(char *stack)
-{   
-    char *line;
+int	find_end_of_line(char *stack)
+{
+	int	i;
 
-    line = malloc(sizeof(char) * ft_strlen(stack) + 1);
-    if (line == NULL)
-        return NULL;
-
-    line = ft_stdup(stack, line);
-    
-    return (line);
+	i = 0;
+	if (stack == NULL)
+		return (-1);
+	while (stack[i] != '\0')
+	{
+		if (stack[i] == '\n')
+			return (i);
+		i ++;
+	}
+	return (-1);
 }
 
-static char *read_and_stack(int fd,char *stack)
-{   
-    char *buf;
-    unsigned int buf_size;
+static char	*clean_stack(char *stack)
+{
+	char	*newstack;
+	int		cnt_n;
+	int		i;
 
-    buf = malloc(sizeof(char) * BUFFER_SIZE + 1);
-    if (buf == NULL)
-        return (NULL);
-    
-    while (find_end_of_line(stack) == 0)
-    {
-        stack = ft_strjoin(stack,buf);
-        buf_size = read(fd,buf,BUFFER_SIZE);
-        buf[buf_size + 1] = '\0';
-        if (buf_size == -1)
-            return (NULL);
-        if (buf_size == 0)
-            break;
-    }
-    free(buf);
-    return (stack);
+	cnt_n = 0;
+	while (stack[cnt_n] != '\0' && stack[cnt_n] != '\n')
+		cnt_n ++;
+	if (stack[cnt_n] == '\0')
+	{
+		free(stack);
+		return (NULL);
+	}
+	newstack = malloc(sizeof(char) * (gnl_strlen(stack) - cnt_n + 1));
+	if (newstack == NULL)
+	{
+		free(stack);
+		return (NULL);
+	}
+	cnt_n++;
+	i = 0;
+	while (stack[cnt_n] != '\0')
+		newstack[i++] = stack[cnt_n++];
+	newstack[i] = '\0';
+	free(stack);
+	return (newstack);
 }
 
+static char	*extract_line(char *stack)
+{
+	char	*retline;
+	int		i;
+	int		idx;
 
-
-char    *get_next_line(int fd)
-{   
-    static char *stack;
-    char *line;
-
-    
-    if (BUFFER_SIZE <= 0 || fd < 0)
-        return NULL;
-    
-    stack = read_and_stack(fd,stack);
-
-
-    line = create_line(stack);
-
-    return (line);
-    
+	idx = find_end_of_line(stack);
+	if (idx == -1)
+		idx = gnl_strlen(stack);
+	else
+		idx++;
+	retline = malloc(sizeof(char) * idx + 1);
+	if (retline == NULL)
+		return (NULL);
+	i = 0;
+	while (i < idx)
+	{
+		retline[i] = stack[i];
+		i++;
+	}
+	retline[i] = '\0';
+	return (retline);
 }
 
+static char	*read_and_stack(int fd, char *stack)
+{
+	char	*buf;
+	int		buf_size;
 
-#include <stdio.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <fcntl.h>
-
-int main(){
-    
-    char* fileName = "hello.txt";
-
-    int fd = open(fileName, O_RDWR);
-    
-    if(fd == -1){
-        printf("\nError Opening File!!\n");
-        exit(1);
-    }
-    else{
-        printf("\nFile %s opened sucessfully!\n", fileName);
-    }
-
-    char buffer[BUFFER_SIZE];
-
-    int bytesRead = read(fd, buffer, sizeof(buffer));
-
-    printf("%d bytes read!\n", bytesRead);
-    printf("File Contents: %s\n", buffer);
-
-    return 0;
+	buf = malloc(sizeof(char) * BUFFER_SIZE + 1);
+	if (buf == NULL)
+		return (NULL);
+	buf_size = 1;
+	while (find_end_of_line(stack) == -1 && buf_size > 0)
+	{
+		buf_size = read(fd, buf, BUFFER_SIZE);
+		if (buf_size == -1)
+		{
+			free(buf);
+			return (NULL);
+		}
+		buf[buf_size] = '\0';
+		if (buf_size == 0)
+			break ;
+		stack = gnl_strjoin(stack, buf);
+	}
+	free(buf);
+	return (stack);
 }
+
+char	*get_next_line(int fd)
+{
+	static char	*stack;
+	char		*line;
+
+	if (BUFFER_SIZE <= 0 || fd < 0)
+		return (NULL);
+	stack = read_and_stack(fd, stack);
+	if (stack == NULL || stack[0] == '\0')
+	{
+		free(stack);
+		return (NULL);
+	}
+	line = extract_line(stack);
+	stack = clean_stack(stack);
+	return (line);
+}
+
+// #include <stdio.h>
+// #include <unistd.h>
+// #include <stdlib.h>
+// #include <fcntl.h>
+// int main(){
+//     char* fileName = "hello.txt";
+//     int fd = open(fileName, O_RDWR); 
+//     if(fd == -1){
+//         printf("\nError Opening File!!\n");
+//         exit(1);
+//     }
+//     else{
+//     printf("\nFile %s opened sucessfully!\n", fileName);
+//     }
+//     char *line;
+//     line = get_next_line(fd);
+//     while (line != NULL){
+//         printf("%s", line);
+//         free(line);
+//         line = get_next_line(fd);
+//     }
+//     return 0;
+// }
