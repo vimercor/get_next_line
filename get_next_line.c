@@ -6,7 +6,7 @@
 /*   By: vito <vito@student.codam.nl>                 +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/10/19 08:16:01 by vito          #+#    #+#                 */
-/*   Updated: 2026/10/21 13:28:03 by vimercor      ########   odam.nl         */
+/*   Updated: 2026/10/21 15:23:44 by vimercor      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,6 +95,7 @@ static char	*read_and_stack(int fd, char *stack)
 		buf_size = read(fd, buf, BUFFER_SIZE);
 		if (buf_size == -1)
 		{
+			free(stack);
 			free(buf);
 			return (NULL);
 		}
