@@ -103,13 +103,13 @@ static char *read_and_stack(int fd,char *stack)
     while (find_end_of_line(stack) == -1 && buf_size > 0)
     {   
         buf_size = read(fd,buf,BUFFER_SIZE);
-        buf[buf_size] = '\0';
         if (buf_size == -1)
         {   
             free(stack);
             free(buf);
             return (NULL);
         }
+        buf[buf_size] = '\0';
         if (buf_size == 0)
             break;
         stack = gnl_strjoin(stack,buf);
