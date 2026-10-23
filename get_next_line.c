@@ -6,7 +6,7 @@
 /*   By: vito <vito@student.codam.nl>                 +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/10/19 08:16:01 by vito          #+#    #+#                 */
-/*   Updated: 2026/10/23 10:41:01 by vito          ########   odam.nl         */
+/*   Updated: 2026/10/23 12:35:48 by vimercor      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,9 +44,9 @@ static char	*clean_stack(char *stack)
 	}
 	newstack = malloc(sizeof(char) * (gnl_strlen(stack) - cnt_n + 1));
 	if (newstack == NULL)
-	{   
-        free(stack);
-		return NULL;
+	{
+		free(stack);
+		return (NULL);
 	}
 	cnt_n++;
 	i = 0;
@@ -88,22 +88,20 @@ static char	*read_and_stack(int fd, char *stack)
 
 	buf = malloc(sizeof(char) * BUFFER_SIZE + 1);
 	if (buf == NULL)
-		return (stack); 
+	{
+		free(stack);
+		return (NULL);
+	}
 	buf_size = 1;
 	while (find_end_of_line(stack) == -1 && buf_size > 0)
 	{
-		buf_size = read(fd, buf, BUFFER_SIZE);
+		buf_size = buf_size_read(buf_size, fd, buf, stack);
 		if (buf_size == -1)
-		{
-			free(buf);
-			return (stack);
-		}
+			return (NULL);
 		if (buf_size == 0)
 			break ;
 		buf[buf_size] = '\0';
-		stack = gnl_strjoin(stack, buf);
-		if (stack == NULL)
-			break ;
+		stack = join_stack(stack, buf);
 	}
 	free(buf);
 	return (stack);
@@ -126,7 +124,7 @@ char	*get_next_line(int fd)
 	line = extract_line(stack);
 	if (line == NULL)
 	{
-		free(stack); 
+		free(stack);
 		stack = NULL;
 		return (NULL);
 	}
@@ -138,13 +136,9 @@ char	*get_next_line(int fd)
 // #include <unistd.h>
 // #include <stdlib.h>
 // #include <fcntl.h>
-
 // int main(){
-    
 //     char* fileName = "hello.txt";
-
 //     int fd = open(fileName, O_RDWR);
-    
 //     if(fd == -1){
 //         printf("\nError Opening File!!\n");
 //         exit(1);
@@ -152,13 +146,11 @@ char	*get_next_line(int fd)
 //     else{
 //         printf("\nFile %s opened sucessfully!\n", fileName);
 //     }
-
 //     char *line;
-    
 //     while ((line = get_next_line(fd)) != NULL)
 //     {
 //         printf("%s", line);
-//         free(line); // CRITICAL: You must free every line returned to avoid memory leaks!
+//         free(line); 
 //     }
 //     return 0;
 // }

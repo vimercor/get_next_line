@@ -6,11 +6,12 @@
 /*   By: vito <vito@student.codam.nl>                 +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/10/19 08:16:10 by vito          #+#    #+#                 */
-/*   Updated: 2026/10/23 10:27:09 by vito          ########   odam.nl         */
+/*   Updated: 2026/10/23 12:36:27 by vimercor      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
+
 size_t	gnl_strlen(char *str)
 {
 	int	i;
@@ -50,4 +51,27 @@ char	*gnl_strjoin(char *stack, char *buf)
 	retstr[i] = '\0';
 	free(stack);
 	return (retstr);
+}
+
+char	*join_stack(char *stack, char *buf)
+{
+	stack = gnl_strjoin(stack, buf);
+	if (stack == NULL)
+	{
+		free(stack);
+		return (NULL);
+	}
+	return (stack);
+}
+
+int	buf_size_read(int buf_size, int fd, char *buf, char *stack)
+{
+	buf_size = read(fd, buf, BUFFER_SIZE);
+	if (buf_size == -1)
+	{
+		free(buf);
+		free(stack);
+		return (-1);
+	}
+	return (buf_size);
 }
