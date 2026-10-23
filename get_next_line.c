@@ -6,144 +6,133 @@
 /*   By: vito <vito@student.codam.nl>                 +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/10/19 08:16:01 by vito          #+#    #+#                 */
-/*   Updated: 2026/10/21 16:43:38 by vito          ########   odam.nl         */
+/*   Updated: 2026/10/23 10:41:01 by vito          ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "get_next_line.h"
 
-int find_end_of_line(char *stack)
+int	find_end_of_line(char *stack)
 {
-    int i;
+	int	i;
 
-    i = 0;
-    if (stack == NULL)
-        return (-1);
-        
-    while (stack[i] != '\0')
-    {
-        if (stack[i] == '\n')
-            return i;
-        i ++;
-    }
-    return (-1);
+	i = 0;
+	if (stack == NULL)
+		return (-1);
+	while (stack[i] != '\0')
+	{
+		if (stack[i] == '\n')
+			return (i);
+		i++;
+	}
+	return (-1);
 }
 
-static char *clean_stack(char *stack)
+static char	*clean_stack(char *stack)
 {
-    int cnt_n;
-    int i;
-    
-    char *newstack;
-    cnt_n = 0;
-    while(stack[cnt_n] != '\0' && stack[cnt_n] != '\n')
-        cnt_n ++;
-    
-    
-    if (stack[cnt_n] == '\0' || stack[cnt_n + 1] == '\0')
-    {
+	char	*newstack;
+	int		cnt_n;
+	int		i;
+
+	cnt_n = 0;
+	while (stack[cnt_n] != '\0' && stack[cnt_n] != '\n')
+		cnt_n++;
+	if (stack[cnt_n] == '\0' || stack[cnt_n + 1] == '\0')
+	{
+		free(stack);
+		return (NULL);
+	}
+	newstack = malloc(sizeof(char) * (gnl_strlen(stack) - cnt_n + 1));
+	if (newstack == NULL)
+	{   
         free(stack);
-        return (NULL);
-    }
-    
-    cnt_n ++;
-    newstack = malloc(sizeof(char) * (gnl_strlen(stack) - cnt_n + 1));
-    if (newstack == NULL)
-        {
-            free(stack);
-            return (NULL);
-        }
-
-    i = 0;
-    while (stack[cnt_n] != '\0')
-        newstack[i++] = stack[cnt_n++];
-    newstack[i] = '\0';
-    free(stack);
-    return (newstack);
-        
+		return NULL;
+	}
+	cnt_n++;
+	i = 0;
+	while (stack[cnt_n] != '\0')
+		newstack[i++] = stack[cnt_n++];
+	newstack[i] = '\0';
+	free(stack);
+	return (newstack);
 }
 
-
-static char *extract_line(char *stack)
+static char	*extract_line(char *stack)
 {
-    int i;
-    int idx;
-    char *retline;
-    
-    idx = find_end_of_line(stack);
-    if (idx == -1)
-        idx = gnl_strlen(stack);
-    else
-        idx++;
-        
-    retline = malloc(sizeof(char) * idx + 1);
-    if (retline == NULL)
-        return (NULL);
-    i = 0;
-    while (i < idx)
-    {
-        retline[i] = stack[i];
-        i++;
-    }
-    retline[i] = '\0';
+	char	*retline;
+	int		i;
+	int		idx;
 
-    return (retline);
+	idx = find_end_of_line(stack);
+	if (idx == -1)
+		idx = gnl_strlen(stack);
+	else
+		idx++;
+	retline = malloc(sizeof(char) * (idx + 1));
+	if (retline == NULL)
+		return (NULL);
+	i = 0;
+	while (i < idx)
+	{
+		retline[i] = stack[i];
+		i++;
+	}
+	retline[i] = '\0';
+	return (retline);
 }
 
-static char *read_and_stack(int fd,char *stack)
-{   
-    char *buf;
-    int buf_size;
+static char	*read_and_stack(int fd, char *stack)
+{
+	char	*buf;
+	int		buf_size;
 
-    buf = malloc(sizeof(char) * BUFFER_SIZE + 1);
-    if (buf == NULL)
-        return (NULL);
-    
-    buf_size = 1;
-    while (find_end_of_line(stack) == -1 && buf_size > 0)
-    {   
-        buf_size = read(fd,buf,BUFFER_SIZE);
-        if (buf_size == -1)
-        {   
-            free(stack);
-            free(buf);
-            return (NULL);
-        }
-        buf[buf_size] = '\0';
-        if (buf_size == 0)
-            break;
-        stack = gnl_strjoin(stack,buf);
-    }
-    free(buf);
-    return (stack);
+	buf = malloc(sizeof(char) * BUFFER_SIZE + 1);
+	if (buf == NULL)
+		return (stack); 
+	buf_size = 1;
+	while (find_end_of_line(stack) == -1 && buf_size > 0)
+	{
+		buf_size = read(fd, buf, BUFFER_SIZE);
+		if (buf_size == -1)
+		{
+			free(buf);
+			return (stack);
+		}
+		if (buf_size == 0)
+			break ;
+		buf[buf_size] = '\0';
+		stack = gnl_strjoin(stack, buf);
+		if (stack == NULL)
+			break ;
+	}
+	free(buf);
+	return (stack);
 }
 
+char	*get_next_line(int fd)
+{
+	static char	*stack;
+	char		*line;
 
-
-char    *get_next_line(int fd)
-{   
-    static char *stack;
-    char *line;
-
-    
-    if (BUFFER_SIZE <= 0 || fd < 0)
-        return NULL;
-    
-    stack = read_and_stack(fd,stack);
-    if (stack == NULL || stack[0] == '\0')
-        {
-            free(stack);
-            return NULL;
-        }
-
-
-    line = extract_line(stack);
-    stack = clean_stack(stack);
-
-    return (line);
-    
+	if (BUFFER_SIZE <= 0 || fd < 0)
+		return (NULL);
+	stack = read_and_stack(fd, stack);
+	if (stack == NULL || stack[0] == '\0')
+	{
+		free(stack);
+		stack = NULL;
+		return (NULL);
+	}
+	line = extract_line(stack);
+	if (line == NULL)
+	{
+		free(stack); 
+		stack = NULL;
+		return (NULL);
+	}
+	stack = clean_stack(stack);
+	return (line);
 }
-
 
 // #include <stdio.h>
 // #include <unistd.h>
