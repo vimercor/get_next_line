@@ -6,7 +6,7 @@
 /*   By: vimercor <vimercor@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2026/10/26 14:20:32 by vimercor      #+#    #+#                 */
-/*   Updated: 2026/10/26 15:24:39 by vimercor      ########   odam.nl         */
+/*   Updated: 2026/10/26 17:18:27 by vimercor      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,7 +109,7 @@ static char	*read_and_stack(int fd, char *stack)
 
 char	*get_next_line(int fd)
 {
-	static char	stack;
+	static char	*stack;
 	char		*line;
 
 	if (BUFFER_SIZE <= 0 || fd < 0)
@@ -132,27 +132,26 @@ char	*get_next_line(int fd)
 	return (line);
 }
 
-#include <stdio.h>
-#include <unistd.h>
-#include <stdlib.h>
-#include <fcntl.h>
-int main(){
-    char* fileName = "bsb.txt";
-    int fd = open(fileName, O_RDWR);
-    if(fd == -1){
-        printf("\nError Opening File!!\n");
-        exit(1);
-    }
-    else{
-        printf("\nFile %s opened sucessfully!\n", fileName);
-    }
-   
-    char *line;
-    line = get_next_line(fd);
-
-    printf("%s", line);
-    free(line);
-	
-	close(fd);
-    return 0;
-}
+// #include <stdio.h>
+// #include <unistd.h>
+// #include <stdlib.h>
+// #include <fcntl.h>
+// int main(){
+//     char* fileName = "bsb.txt";
+//     int fd = open(fileName, O_RDWR);
+//     if(fd == -1){
+//         printf("\nError Opening File!!\n");
+//         exit(1);
+//     }
+//     else{
+//         printf("\nFile %s opened sucessfully!\n", fileName);
+//     } 
+//     char *line;
+// 	while ((line = get_next_line(fd)) != NULL)
+// 	{
+//     	printf("%s", line);
+//     	free(line);
+// 	}
+// 	close(fd);
+//     return 0;
+// }
