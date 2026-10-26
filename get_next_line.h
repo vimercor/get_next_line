@@ -3,10 +3,10 @@
 /*                                                        ::::::::            */
 /*   get_next_line.h                                    :+:    :+:            */
 /*                                                     +:+                    */
-/*   By: vito <vito@student.codam.nl>                 +#+                     */
+/*   By: vimercor <vimercor@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
-/*   Created: 2026/10/19 08:16:06 by vito          #+#    #+#                 */
-/*   Updated: 2026/10/23 12:38:39 by vimercor      ########   odam.nl         */
+/*   Created: 2026/10/26 14:20:46 by vimercor      #+#    #+#                 */
+/*   Updated: 2026/10/26 14:20:48 by vimercor      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,9 @@
 
 # include <unistd.h>
 # include <stdlib.h>
+# ifndef BUFFER_SIZE
+#  define BUFFER_SIZE 10
+# endif
 
 size_t	gnl_strlen(char *str);
 char	*get_next_line(int fd);

@@ -3,10 +3,10 @@
 /*                                                        ::::::::            */
 /*   get_next_line_utils.c                              :+:    :+:            */
 /*                                                     +:+                    */
-/*   By: vito <vito@student.codam.nl>                 +#+                     */
+/*   By: vimercor <vimercor@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
-/*   Created: 2026/10/19 08:16:10 by vito          #+#    #+#                 */
-/*   Updated: 2026/10/23 12:36:27 by vimercor      ########   odam.nl         */
+/*   Created: 2026/10/26 14:20:57 by vimercor      #+#    #+#                 */
+/*   Updated: 2026/10/26 14:20:58 by vimercor      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 

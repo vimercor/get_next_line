@@ -45,6 +45,11 @@ for create the txt file
 echo -e "this\n is a file\n \n\n" > testfile.txt
 ```
 
+fro valgrind check
+
+'''
+valgrind --leak-check=full --show-leak-kinds=all --errors-for-leak-kinds=all --track-origins=yes --track-fds=yes --show-reachable=yes --num-callers=40 --fair-sched=yes --error-exitcode=99 --log-file=valgrind.log ./a.out
+'''
 
 ***Resources***
 
